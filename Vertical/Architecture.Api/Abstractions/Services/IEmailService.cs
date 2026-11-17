@@ -1,7 +1,0 @@
-namespace Architecture.Api.Abstractions.Services
-{
-    public interface IEmailService
-    {
-        Task SendAsync(string address, string subject, string body);
-    }
-}

@@ -1,0 +1,74 @@
+using Api.Abstractions;
+using Api.Common;
+using Api.Domain.Interfaces;
+using Api.Domain.Models;
+using Api.Domain.Results;
+using Api.Extensions;
+using FluentValidation;
+using Mapster;
+using MediatR;
+
+namespace Api.Features.Authentication
+{
+    public static class Register
+    {
+        public sealed record Command(string Email, string Password) : ICommand<Response>;
+        public sealed record Response(string Type, string Value);
+
+        public sealed class Validator : AbstractValidator<Command>
+        {
+            public Validator()
+            {
+                RuleFor(x => x.Email)
+                    .NotEmpty()
+                    .EmailAddress()
+                    .WithMessage("Email is required");
+                RuleFor(x => x.Password)
+                    .NotEmpty()
+                    .WithMessage("Password is required");
+            }
+        }
+
+        public sealed class Mapping : IMapping
+        {
+            public void AddMapping()
+            {
+                TypeAdapterConfig<Command, User>
+                    .NewConfig()
+                    .Map(dest => dest.Email, source => source.Email)
+                    .Map(dest => dest.Password, source => Hasher.Hash(source.Password));
+            }
+        }
+
+        public sealed class Endpoint : IEndpoint
+        {
+            public void MapEndpoint(IEndpointRouteBuilder app)
+            {
+                app.MapPost("/auth/register", async (Command command, ISender sender) =>
+                {
+                    return (await sender.Send(command)).ToResult();
+                })
+                .WithTags("Auth")
+                .WithValidation<Command>()
+                .Produces<Response>();
+            }
+        }
+
+        public sealed class Handler(IToken token, IUserRepository userRepository) : IHandler<Command, Response>
+        {
+            public async Task<Result<Response>> Handle(Command command, CancellationToken cancellationToken)
+            {
+                var user = await userRepository.InsertAsync(command.Adapt<User>());
+
+                if (await userRepository.ExistsAsync(command.Email))
+                {
+                    return Result.BadRequest<Response>("User with this email already exists");
+                }
+
+                await userRepository.SaveAsync();
+
+                return Result.Success(new Response("Bearer", token.Create(user)));
+            }
+        }
+    }
+}
