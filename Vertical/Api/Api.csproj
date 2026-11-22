@@ -28,12 +28,13 @@
         <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.23.0" />
         <PackageReference Include="QuestPDF" Version="2026.9.2" />
         <PackageReference Include="Refit.HttpClientFactory" Version="17.0.0" />
+        <PackageReference Include="Refit.HttpClientFactory.Reflection" Version="17.0.0" />
         <PackageReference Include="Refit.Reflection" Version="17.0.0" />
         <PackageReference Include="Scrutor.AspNetCore" Version="3.3.0" />
-        <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+        <PackageReference Include="Serilog.AspNetCore" Version="11.0.0" />
         <PackageReference Include="Serilog.Sinks.EventLog" Version="4.0.0" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
-        <PackageReference Include="Swashbuckle.AspNetCore.Filters" Version="10.0.1" />
+        <PackageReference Include="Swashbuckle.AspNetCore.Filters" Version="11.0.0" />
     </ItemGroup>
 
 </Project>
