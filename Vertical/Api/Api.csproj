@@ -31,7 +31,7 @@
         <PackageReference Include="Refit.HttpClientFactory.Reflection" Version="17.1.0" />
         <PackageReference Include="Refit.Reflection" Version="17.1.0" />
         <PackageReference Include="Scrutor.AspNetCore" Version="3.3.0" />
-        <PackageReference Include="Serilog.AspNetCore" Version="11.0.0" />
+        <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
         <PackageReference Include="Serilog.Sinks.EventLog" Version="4.0.0" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
         <PackageReference Include="Swashbuckle.AspNetCore.Filters" Version="11.0.0" />
