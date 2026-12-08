@@ -54,7 +54,7 @@ namespace Api.Features.Authentication
             }
         }
 
-        public sealed class Handler(IToken token, IUserRepository userRepository) : IHandler<Command, Response>
+        public sealed class Handler(IToken token, IUnitOfWork unitOfWork, IUserRepository userRepository) : IHandler<Command, Response>
         {
             public async Task<Result<Response>> Handle(Command command, CancellationToken cancellationToken)
             {
@@ -65,7 +65,7 @@ namespace Api.Features.Authentication
                     return Result.BadRequest<Response>("User with this email already exists");
                 }
 
-                await userRepository.SaveAsync();
+                await unitOfWork.SaveAsync();
 
                 return Result.Success(new Response("Bearer", token.Create(user)));
             }

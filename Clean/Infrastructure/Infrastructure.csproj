@@ -17,19 +17,19 @@
       <PackageReference Include="EnumerableExtensions" Version="3.0.0" />
       <PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
       <PackageReference Include="Hangfire.InMemory" Version="1.0.0" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="11.0.0" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.0">
+      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="11.0.1" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.1">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-      <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+      <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
       <PackageReference Include="QuestPDF" Version="2026.9.2" />
-      <PackageReference Include="Refit" Version="17.1.0" />
-      <PackageReference Include="Refit.HttpClientFactory" Version="17.1.0" />
-      <PackageReference Include="Refit.HttpClientFactory.Reflection" Version="17.1.0" />
-      <PackageReference Include="Refit.Reflection" Version="17.1.0" />
+      <PackageReference Include="Refit" Version="18.0.0" />
+      <PackageReference Include="Refit.HttpClientFactory" Version="18.0.0" />
+      <PackageReference Include="Refit.HttpClientFactory.Reflection" Version="18.0.0" />
+      <PackageReference Include="Refit.Reflection" Version="18.0.0" />
       <PackageReference Include="Scrutor" Version="7.0.0" />
     </ItemGroup>
 

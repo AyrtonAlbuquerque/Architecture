@@ -54,7 +54,5 @@ namespace Domain.Interfaces
         IStoredProcedure<T> StoredProcedure(string procedureName);
         IStoredProcedure<TResult> StoredProcedure<TResult>(string procedureName) where TResult : class;
         ICommand Command(string commandText);
-        void Save();
-        Task SaveAsync();
     }
 }

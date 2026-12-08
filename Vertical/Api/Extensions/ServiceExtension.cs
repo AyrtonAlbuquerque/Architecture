@@ -5,6 +5,7 @@ using Api.Abstractions;
 using Api.Abstractions.Services;
 using Api.Attributes;
 using Api.Common;
+using Api.Domain.Interfaces;
 using Api.Infrastructure.Database;
 using Api.Infrastructure.Database.Repositories;
 using Api.Infrastructure.Services;
@@ -21,10 +22,20 @@ namespace Api.Extensions
     {
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddDbContext<Context>(options => options
-                .UseSqlServer(configuration.GetConnectionString("DefaultConnection"))
-                .UseLazyLoadingProxies()
-                .EnableSensitiveDataLogging());
+            services.AddDbContext<Context>((serviceProvider, options) =>
+            {
+                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
+                options.UseLazyLoadingProxies();
+
+                var environment = serviceProvider.GetRequiredService<IHostEnvironment>();
+
+                if (environment.IsDevelopment())
+                {
+                    options.EnableSensitiveDataLogging();
+                    options.EnableDetailedErrors();
+                }
+            });
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.Scan(scan => scan
                 .FromAssemblyOf<UserRepository>()
                 .AddClasses(classes => classes.InNamespaces("Api.Infrastructure")

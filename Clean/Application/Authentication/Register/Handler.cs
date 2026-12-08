@@ -7,7 +7,7 @@ using Mapster;
 
 namespace Application.Authentication.Register
 {
-    public class Handler(IToken token, IUserRepository userRepository) : IHandler<Command, Response>
+    public class Handler(IToken token, IUnitOfWork unitOfWork, IUserRepository userRepository) : IHandler<Command, Response>
     {
         public async Task<Result<Response>> Handle(Command command, CancellationToken cancellationToken)
         {
@@ -18,7 +18,7 @@ namespace Application.Authentication.Register
                 return Result.BadRequest<Response>("User with this email already exists");
             }
 
-            await userRepository.SaveAsync();
+            await unitOfWork.SaveAsync();
 
             return Result.Success(new Response("Bearer", token.Create(user)));
         }

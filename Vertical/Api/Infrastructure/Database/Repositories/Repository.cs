@@ -1,46 +1,36 @@
+﻿using System.Data.Common;
 using System.Data;
-using System.Data.Common;
-using Api.Domain.Interfaces;
+using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Api.Domain.Interfaces;
+using Api.Infrastructure.Database;
 
 namespace Api.Infrastructure.Database.Repositories
 {
     public class Command : ICommand
     {
+        private static readonly Regex ParameterNamePattern = new(@"^@?[A-Za-z_][A-Za-z0-9_]*\z", RegexOptions.CultureInvariant);
+
         private readonly DbCommand command;
 
         public Command(Context context, string commandText)
         {
             command = context.Database.GetDbConnection().CreateCommand();
             command.CommandText = commandText;
-            command.CommandType = CommandType.Text;
+
+            Text(commandText);
         }
 
-        public ICommand SetParameter(string name, object? value)
+        public ICommand SetParameter(string name, object value)
         {
+            if (name is null || !ParameterNamePattern.IsMatch(name))
+                throw new ArgumentException("Invalid parameter name.", nameof(name));
+
             var parameter = command.CreateParameter();
 
-            parameter.ParameterName = name.StartsWith("@") ? name : "@" + name;
-            parameter.Value = value;
-
-            if (command.CommandType == CommandType.Text && command.CommandText.Contains(parameter.ParameterName))
-                command.CommandText = command.CommandText.Replace
-                (
-                    name.Replace("]", "]]")
-                        .Replace("'", "''")
-                        .Replace("--", string.Empty)
-                        .Replace("/*", string.Empty)
-                        .Replace("*/", string.Empty)
-                        .Replace(";", string.Empty),
-                    value.ToString()
-                        .Replace("]", "]]")
-                        .Replace("'", "''")
-                        .Replace("--", string.Empty)
-                        .Replace("/*", string.Empty)
-                        .Replace("*/", string.Empty)
-                        .Replace(";", string.Empty)
-                );
+            parameter.ParameterName = name.StartsWith('@') ? name : "@" + name;
+            parameter.Value = value ?? DBNull.Value;
 
             command.Parameters.Add(parameter);
 
@@ -113,7 +103,7 @@ namespace Api.Infrastructure.Database.Repositories
             return result;
         }
 
-        public object? ExecuteScalar()
+        public object ExecuteScalar()
         {
             if (command.Connection.State != ConnectionState.Open)
                 command.Connection.Open();
@@ -125,7 +115,7 @@ namespace Api.Infrastructure.Database.Repositories
             return result;
         }
 
-        public async Task<object?> ExecuteScalarAsync()
+        public async Task<object> ExecuteScalarAsync()
         {
             if (command.Connection.State != ConnectionState.Open)
                 await command.Connection.OpenAsync();
@@ -142,11 +132,12 @@ namespace Api.Infrastructure.Database.Repositories
     {
         private readonly List<SqlParameter> parameters = new List<SqlParameter>();
 
-        public IStoredProcedure<T> SetParameter(string name, object? value, SqlDbType? type = null, int? size = null, byte? precision = null, byte? scale = null, ParameterDirection direction = ParameterDirection.Input)
+        public IStoredProcedure<T> SetParameter(string name, object value, SqlDbType? type = null, int? size = null, byte? precision = null, byte? scale = null, ParameterDirection direction = ParameterDirection.Input)
         {
             var parameter = new SqlParameter();
 
             parameter.ParameterName = name.StartsWith("@") ? name : "@" + name;
+            parameter.Direction = direction;
             parameter.Value = value;
 
             if (type.HasValue)
@@ -178,16 +169,12 @@ namespace Api.Infrastructure.Database.Repositories
 
         public T Unique()
         {
-            return context.Database.SqlQueryRaw<T>(Sql(), parameters.ToArray())
-                .ToList()
-                .FirstOrDefault();
+            return context.Database.SqlQueryRaw<T>(Sql(), parameters.ToArray()).ToList().FirstOrDefault();
         }
 
         public async Task<T> UniqueAsync()
         {
-            return (await context.Database.SqlQueryRaw<T>(Sql(), parameters.ToArray())
-                .ToListAsync())
-                .FirstOrDefault();
+            return (await context.Database.SqlQueryRaw<T>(Sql(), parameters.ToArray()).ToListAsync()).FirstOrDefault();
         }
 
         public IList<T> Result()
@@ -443,16 +430,6 @@ namespace Api.Infrastructure.Database.Repositories
         public ICommand Command(string commandText)
         {
             return new Command(context, commandText);
-        }
-
-        public void Save()
-        {
-            context.SaveChanges();
-        }
-
-        public async Task SaveAsync()
-        {
-            await context.SaveChangesAsync();
         }
     }
 }

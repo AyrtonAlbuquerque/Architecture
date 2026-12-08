@@ -4,6 +4,7 @@ using System.Reflection;
 using Application.Abstractions;
 using Application.Abstractions.Services;
 using Application.Attributes;
+using Domain.Interfaces;
 using Hangfire;
 using Hangfire.Common;
 using Infrastructure.Database;
@@ -13,6 +14,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Scrutor;
 
 namespace Infrastructure
@@ -21,10 +23,20 @@ namespace Infrastructure
     {
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddDbContext<Context>(options => options
-                .UseSqlServer(configuration.GetConnectionString("DefaultConnection"))
-                .UseLazyLoadingProxies()
-                .EnableSensitiveDataLogging());
+            services.AddDbContext<Context>((serviceProvider, options) =>
+            {
+                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
+                options.UseLazyLoadingProxies();
+
+                var environment = serviceProvider.GetRequiredService<IHostEnvironment>();
+
+                if (environment.IsDevelopment())
+                {
+                    options.EnableSensitiveDataLogging();
+                    options.EnableDetailedErrors();
+                }
+            });
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.Scan(scan => scan
                 .FromAssemblyOf<UserRepository>()
                 .AddClasses(classes => classes.InNamespaces("Infrastructure")
