@@ -61,7 +61,7 @@ namespace Api.Extensions
             {
                 return new SmtpClient
                 {
-                    Host = configuration["AppSettings:Mail:Smtp"],
+                    Host = configuration["AppSettings:Mail:Smtp"] ?? string.Empty,
                     Port = int.Parse(configuration["AppSettings:Mail:Port"]),
                     EnableSsl = true,
                     UseDefaultCredentials = false,

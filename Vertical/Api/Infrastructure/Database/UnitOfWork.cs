@@ -1,4 +1,5 @@
 ﻿using Api.Domain.Interfaces;
+using Api.Infrastructure.Database.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace Api.Infrastructure.Database
@@ -61,6 +62,22 @@ namespace Api.Infrastructure.Database
 
                 throw;
             }
+        }
+
+        public DateTime ServerDateTime()
+        {
+            if (context.Database.ProviderName?.Contains("Oracle", StringComparison.OrdinalIgnoreCase) == true)
+                return Convert.ToDateTime(new Command(context, "SELECT SYSDATE FROM DUAL").ExecuteScalar());
+
+            return Convert.ToDateTime(new Command(context, "SELECT CURRENT_TIMESTAMP").ExecuteScalar());
+        }
+
+        public async Task<DateTime> ServerDateTimeAsync()
+        {
+            if (context.Database.ProviderName?.Contains("Oracle", StringComparison.OrdinalIgnoreCase) == true)
+                return Convert.ToDateTime(await new Command(context, "SELECT SYSDATE FROM DUAL").ExecuteScalarAsync());
+
+            return Convert.ToDateTime(await new Command(context, "SELECT CURRENT_TIMESTAMP").ExecuteScalarAsync());
         }
     }
 }

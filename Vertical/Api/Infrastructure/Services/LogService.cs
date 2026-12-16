@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Api.Abstractions.Services;
-using EnumerableExtensions;
+using Api.Extensions;
 
 namespace Api.Infrastructure.Services
 {
@@ -77,7 +77,7 @@ namespace Api.Infrastructure.Services
                 var headers = new StringBuilder();
                 var body = request.Method != HttpMethods.Get ? JsonSerializer.Deserialize<object>(await new StreamReader(request.Body, Encoding.UTF8).ReadToEndAsync()) : string.Empty;
 
-                request?.Headers.ForEach(x => headers.Append($"{x.Key}: {x.Value} "));
+                request?.Headers.ToList().ForEach(x => headers.Append($"{x.Key}: {x.Value} "));
 
                 sb.AppendLine("----------------------------------- Message -----------------------------------");
                 sb.AppendLine($"Message: {e?.Message}");

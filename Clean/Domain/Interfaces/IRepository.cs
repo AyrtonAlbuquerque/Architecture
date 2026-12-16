@@ -5,21 +5,21 @@ namespace Domain.Interfaces
 {
     public interface ICommand
     {
-        ICommand SetParameter(string name, object? value);
+        ICommand SetParameter(string name, object value);
         ICommand Type(CommandType type);
         ICommand Text(string text);
         ICommand Timeout(int timeout);
         int ExecuteNonQuery();
         DbDataReader ExecuteReader();
-        object? ExecuteScalar();
+        object ExecuteScalar();
         Task<int> ExecuteNonQueryAsync();
         Task<DbDataReader> ExecuteReaderAsync();
-        Task<object?> ExecuteScalarAsync();
+        Task<object> ExecuteScalarAsync();
     }
 
     public interface IStoredProcedure<T> where T : class
     {
-        IStoredProcedure<T> SetParameter(string name, object? value, SqlDbType? type = null, int? size = null, byte? precision = null, byte? scale = null, ParameterDirection direction = ParameterDirection.Input);
+        IStoredProcedure<T> SetParameter(string name, object value, SqlDbType? type = null, int? size = null, byte? precision = null, byte? scale = null, ParameterDirection direction = ParameterDirection.Input);
         int Execute();
         T Unique();
         IList<T> Result();
