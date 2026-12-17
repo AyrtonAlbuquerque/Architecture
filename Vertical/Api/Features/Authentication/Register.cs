@@ -1,4 +1,5 @@
 using Api.Abstractions;
+using Api.Attributes;
 using Api.Common;
 using Api.Domain.Interfaces;
 using Api.Domain.Models;
@@ -12,7 +13,7 @@ namespace Api.Features.Authentication
 {
     public static class Register
     {
-        public sealed record Command(string Email, string Password) : ICommand<Response>;
+        public sealed record Command(string Email, [property: SensitiveInformation] string Password) : ICommand<Response>;
         public sealed record Response(string Type, string Value);
 
         public sealed class Validator : AbstractValidator<Command>

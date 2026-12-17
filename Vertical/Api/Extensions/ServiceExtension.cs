@@ -36,6 +36,7 @@ namespace Api.Extensions
                 }
             });
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddSingleton<ILogService, LogService>();
             services.Scan(scan => scan
                 .FromAssemblyOf<UserRepository>()
                 .AddClasses(classes => classes.InNamespaces("Api.Infrastructure")

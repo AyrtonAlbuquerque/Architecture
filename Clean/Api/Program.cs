@@ -117,6 +117,7 @@ namespace Api
             var app = builder.Build();
 
             app.UseExceptionHandler();
+            app.UseBuffering();
             app.UseHttpsRedirection();
             app.UseRouting();
             app.UseCors();

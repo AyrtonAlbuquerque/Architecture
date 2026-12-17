@@ -1,15 +1,16 @@
+using Api.Abstractions.Services;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Handlers
 {
-    public class ExceptionHandler(ILogger<ExceptionHandler> logger) : IExceptionHandler
+    public class ExceptionHandler(ILogService logService) : IExceptionHandler
     {
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
             httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
 
-            logger.LogError(exception, "An unexpected error occurred: {Message}", exception.Message);
+            await logService.LogErrorAsync(httpContext.Request, exception);
 
             await httpContext.Response.WriteAsJsonAsync(new ProblemDetails
             {

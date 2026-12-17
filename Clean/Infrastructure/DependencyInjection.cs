@@ -37,6 +37,7 @@ namespace Infrastructure
                 }
             });
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddSingleton<ILogService, LogService>();
             services.Scan(scan => scan
                 .FromAssemblyOf<UserRepository>()
                 .AddClasses(classes => classes.InNamespaces("Infrastructure")
