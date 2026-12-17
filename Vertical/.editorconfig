@@ -17,3 +17,9 @@ dotnet_diagnostic.CS8600.severity = none
 
 # CS8625: Cannot convert null literal to non-nullable reference type.
 dotnet_diagnostic.CS8625.severity = none
+
+# CS0108: Member hides inherited member. Use the new keyword if hiding was intended.
+dotnet_diagnostic.CS0108.severity = none
+
+# CS9107: Parameter is captured into the state of the enclosing type and its value is also passed to the base constructor.
+dotnet_diagnostic.CS9107.severity = none
